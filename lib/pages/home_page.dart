@@ -13,7 +13,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
-  static const _titles = ['Beranda', 'Tugas', 'Mata Kuliah'];
+  static const _titles = ['Beranda', 'Daftar Tugas', 'Mata Kuliah'];
   static const _pages = <Widget>[
     Center(child: Text('Ringkasan tugas akan tampil di sini.')),
     TaskListPage(),
