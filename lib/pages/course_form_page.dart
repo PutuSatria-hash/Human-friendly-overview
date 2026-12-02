@@ -105,16 +105,13 @@ class _CourseFormPageState extends State<CourseFormPage> {
         body: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             children: [
               TextFormField(
                 enabled: !_saving,
                 controller: _nama,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Nama',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Nama'),
                 validator: (value) =>
                     _duplicateError ?? validateCourseName(value),
                 onChanged: (_) {
@@ -128,18 +125,12 @@ class _CourseFormPageState extends State<CourseFormPage> {
                 enabled: !_saving,
                 controller: _dosen,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Dosen',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Dosen'),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: days.contains(_hari) ? _hari : '',
-                decoration: const InputDecoration(
-                  labelText: 'Hari kuliah',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Hari kuliah'),
                 items: [
                   for (final day in days)
                     DropdownMenuItem(

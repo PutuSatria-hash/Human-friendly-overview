@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/mata_kuliah.dart';
+import '../models/tugas.dart';
 
 String? validateCourseName(String? value) {
   if (value == null || value.trim().isEmpty) return 'Nama wajib diisi.';
@@ -26,6 +28,10 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   Database? _db;
+  final _changes = ValueNotifier<int>(0);
+  ValueListenable<int> get changes => _changes;
+
+  void _notifyChanged() => _changes.value++;
 
   Future<Database> get database async {
     final existing = _db;
@@ -102,6 +108,7 @@ class AppDatabase {
     final data = course.toMap();
     if (course.id == null) {
       await db.insert('mata_kuliah', data);
+      _notifyChanged();
       return;
     }
     await db.update(
@@ -110,15 +117,62 @@ class AppDatabase {
       where: 'id = ?',
       whereArgs: [course.id],
     );
+    _notifyChanged();
+  }
+
+  Future<List<Tugas>> listTasks({int? courseId}) async {
+    final db = await database;
+    final rows = await db.rawQuery('''
+      SELECT t.*, m.nama AS nama_mata_kuliah
+      FROM tugas AS t
+      JOIN mata_kuliah AS m ON t.mata_kuliah_id = m.id
+      ${courseId == null ? '' : 'WHERE t.mata_kuliah_id = ?'}
+      ORDER BY t.batas_waktu, t.id
+    ''', courseId == null ? null : [courseId]);
+    return rows.map(Tugas.fromMap).toList(growable: false);
+  }
+
+  Future<void> saveTask(Tugas task) async {
+    final db = await database;
+    final data = task.toMap();
+    if (task.id == null) {
+      await db.insert('tugas', data);
+    } else {
+      // Completion is updated separately by the task list checkbox.
+      data.remove('selesai');
+      final count = await db.update(
+        'tugas',
+        data,
+        where: 'id = ?',
+        whereArgs: [task.id],
+      );
+      _verifyTaskUpdated(count);
+    }
+    _notifyChanged();
+  }
+
+  Future<void> setTaskCompleted(int id, bool completed) async {
+    final db = await database;
+    final count = await db.update(
+      'tugas',
+      {'selesai': completed ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    _verifyTaskUpdated(count);
+    _notifyChanged();
+  }
+
+  void _verifyTaskUpdated(int count) {
+    if (count == 0) throw StateError('Tugas tidak ditemukan.');
   }
 
   Future<int> taskCount(int courseId) async {
     final db = await database;
     final count = Sqflite.firstIntValue(
-      await db.rawQuery(
-        'SELECT COUNT(*) FROM tugas WHERE mata_kuliah_id = ?',
-        [courseId],
-      ),
+      await db.rawQuery('SELECT COUNT(*) FROM tugas WHERE mata_kuliah_id = ?', [
+        courseId,
+      ]),
     );
     return count ?? 0;
   }
@@ -149,6 +203,7 @@ class AppDatabase {
       return courseDeleteBlockReason(await taskCount(id)) ??
           'Mata kuliah ini tidak bisa dihapus.';
     }
+    _notifyChanged();
     return null;
   }
 }

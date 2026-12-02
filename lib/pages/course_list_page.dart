@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_theme.dart';
 import '../database/app_database.dart';
 import '../models/mata_kuliah.dart';
 import 'course_detail_page.dart';
@@ -32,16 +33,18 @@ class _CourseListPageState extends State<CourseListPage> {
   Future<void> _openForm({MataKuliah? course}) async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => CourseFormPage(course: course)),
+      appRoute<bool>(context, (_) => CourseFormPage(course: course)),
     );
     if (!mounted || saved != true) return;
     _reload();
   }
 
   Future<void> _openDetail(MataKuliah course) async {
+    final id = course.id;
+    if (id == null) return;
     await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => CourseDetailPage(courseId: course.id!)),
+      appRoute<bool>(context, (_) => CourseDetailPage(courseId: id)),
     );
     if (!mounted) return;
     _reload();
@@ -64,11 +67,9 @@ class _CourseListPageState extends State<CourseListPage> {
           }
           if (snapshot.hasError) {
             return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Daftar mata kuliah gagal dimuat.\n${snapshot.error}',
-                ),
+              child: TextButton(
+                onPressed: _reload,
+                child: const Text('Daftar mata kuliah gagal dimuat. Coba lagi'),
               ),
             );
           }
@@ -85,22 +86,27 @@ class _CourseListPageState extends State<CourseListPage> {
             );
           }
           return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 92),
             itemCount: courses.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final course = courses[index];
               final subtitle = [
                 if (course.dosen.isNotEmpty) course.dosen,
                 if (course.hariKuliah.isNotEmpty) course.hariKuliah,
               ].join(' · ');
-              return ListTile(
-                title: Text(course.nama),
-                subtitle: subtitle.isEmpty ? null : Text(subtitle),
-                onTap: () => _openDetail(course),
-                trailing: IconButton(
-                  tooltip: 'Hapus',
-                  onPressed: () => _delete(course),
-                  icon: const Icon(Icons.delete_outline),
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: Text(course.nama),
+                  subtitle: subtitle.isEmpty ? null : Text(subtitle),
+                  onTap: () => _openDetail(course),
+                  trailing: IconButton(
+                    tooltip: 'Hapus',
+                    onPressed: () => _delete(course),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
                 ),
               );
             },
@@ -108,6 +114,7 @@ class _CourseListPageState extends State<CourseListPage> {
         },
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'tambah-mata-kuliah',
         tooltip: 'Tambah mata kuliah',
         onPressed: () => _openForm(),
         child: const Icon(Icons.add),
