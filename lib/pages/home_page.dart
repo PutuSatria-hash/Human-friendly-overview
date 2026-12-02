@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'course_list_page.dart';
+import 'task_search_page.dart';
 import 'task_list_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -23,7 +24,20 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_selectedIndex])),
+      appBar: AppBar(
+        title: Text(_titles[_selectedIndex]),
+        actions: [
+          if (_selectedIndex == 1)
+            IconButton(
+              tooltip: 'Cari judul tugas',
+              icon: const Icon(Icons.search),
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => const TaskSearchPage()),
+              ),
+            ),
+        ],
+      ),
       body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -115,12 +115,33 @@ class AppDatabase {
   Future<int> taskCount(int courseId) async {
     final db = await database;
     final count = Sqflite.firstIntValue(
-      await db.rawQuery(
-        'SELECT COUNT(*) FROM tugas WHERE mata_kuliah_id = ?',
-        [courseId],
-      ),
+      await db.rawQuery('SELECT COUNT(*) FROM tugas WHERE mata_kuliah_id = ?', [
+        courseId,
+      ]),
     );
     return count ?? 0;
+  }
+
+  Future<List<({String title, String course})>> searchTaskTitles(
+    String query,
+  ) async {
+    final term = query.trim();
+    if (term.isEmpty) return [];
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT t.judul, m.nama
+      FROM tugas AS t
+      JOIN mata_kuliah AS m ON m.id = t.mata_kuliah_id
+      WHERE instr(lower(t.judul), lower(?)) > 0
+      ORDER BY t.judul COLLATE NOCASE, m.nama COLLATE NOCASE, t.id
+    ''',
+      [term],
+    );
+    return [
+      for (final row in rows)
+        (title: row['judul'] as String, course: row['nama'] as String),
+    ];
   }
 
   Future<({int total, int selesai})> taskProgress(int courseId) async {
