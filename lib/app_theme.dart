@@ -26,14 +26,19 @@ ThemeData appTheme(Brightness brightness) {
       );
 
   return ThemeData(
+    fontFamily: 'Roboto',
     colorScheme: colors,
     scaffoldBackgroundColor: background,
     appBarTheme: AppBarTheme(
       backgroundColor: background,
       foregroundColor: text,
+      centerTitle: true,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
         color: text,
-        fontSize: 23,
+        fontSize: 20,
         fontWeight: FontWeight.w700,
       ),
     ),
@@ -48,7 +53,25 @@ ThemeData appTheme(Brightness brightness) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: nav,
-      indicatorColor: colors.primaryContainer,
+      height: 60,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: 21,
+          color: states.contains(WidgetState.selected) ? colors.primary : muted,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 11,
+          color: states.contains(WidgetState.selected) ? colors.primary : muted,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+        ),
+      ),
       indicatorShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -62,6 +85,10 @@ ThemeData appTheme(Brightness brightness) {
       ),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
       backgroundColor: _blue,
       foregroundColor: Colors.white,
       shape: CircleBorder(),
@@ -69,6 +96,8 @@ ThemeData appTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: card,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+      floatingLabelBehavior: FloatingLabelBehavior.always,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),

@@ -32,10 +32,16 @@ import 'task_form_page.dart';
 }
 
 class TaskCard extends StatefulWidget {
-  const TaskCard({super.key, required this.task, required this.today});
+  const TaskCard({
+    super.key,
+    required this.task,
+    required this.today,
+    this.compact = false,
+  });
 
   final Tugas task;
   final DateTime today;
+  final bool compact;
 
   @override
   State<TaskCard> createState() => _TaskCardState();
@@ -70,6 +76,28 @@ class _TaskCardState extends State<TaskCard> {
     final overdue =
         status == StatusTugas.terlambat || status == StatusTugas.besok;
     final scheme = Theme.of(context).colorScheme;
+    final checkbox = Checkbox(
+      value: task.selesai,
+      semanticLabel: 'Tandai selesai, ${task.judul}',
+      onChanged: _busy ? null : _toggleCompleted,
+    );
+    final edit = _busy ? null : () => openTaskForm(context, task: task);
+    if (widget.compact) {
+      return ListTile(
+        dense: true,
+        horizontalTitleGap: 4,
+        contentPadding: const EdgeInsets.only(right: 12),
+        leading: checkbox,
+        onTap: edit,
+        title: Text(task.judul),
+        trailing: Text(
+          formatDeadline(task.batasWaktu, includeYear: false),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: overdue ? colors.foreground : scheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
     return Card(
       clipBehavior: Clip.antiAlias,
       child: AnimatedContainer(
@@ -84,22 +112,19 @@ class _TaskCardState extends State<TaskCard> {
           ),
         ),
         child: ListTile(
+          horizontalTitleGap: 4,
           contentPadding: const EdgeInsets.only(
             left: 4,
             right: 4,
             bottom: 5,
             top: 5,
           ),
-          onTap: _busy ? null : () => openTaskForm(context, task: task),
-          leading: Checkbox(
-            value: task.selesai,
-            semanticLabel: 'Tandai selesai, ${task.judul}',
-            onChanged: _busy ? null : _toggleCompleted,
-          ),
+          onTap: edit,
+          leading: checkbox,
           title: Text(
             task.judul,
             style: TextStyle(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               decoration: task.selesai ? TextDecoration.lineThrough : null,
             ),
           ),
@@ -107,13 +132,6 @@ class _TaskCardState extends State<TaskCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 4),
-              Text(
-                [
-                  ?task.namaMataKuliah,
-                  formatDeadline(task.batasWaktu),
-                ].join(' · '),
-              ),
-              const SizedBox(height: 5),
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
@@ -123,6 +141,12 @@ class _TaskCardState extends State<TaskCard> {
                     background: scheme.outlineVariant,
                     foreground: scheme.onSurface,
                   ),
+                  if (task.namaMataKuliah case final course?)
+                    _Badge(
+                      course,
+                      background: scheme.outlineVariant,
+                      foreground: scheme.onSurfaceVariant,
+                    ),
                   if (status != StatusTugas.aktif)
                     _Badge(
                       status.label,
@@ -135,11 +159,72 @@ class _TaskCardState extends State<TaskCard> {
           ),
           trailing: IconButton(
             tooltip: 'Ubah tugas',
-            onPressed: _busy ? null : () => openTaskForm(context, task: task),
-            icon: const Icon(Icons.edit_outlined),
+            onPressed: edit,
+            icon: const Icon(Icons.more_vert),
           ),
         ),
       ),
+    );
+  }
+}
+
+class TaskTimelineEntry extends StatelessWidget {
+  const TaskTimelineEntry({super.key, required this.task, required this.today});
+
+  final Tugas task;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Stack(
+      children: [
+        Positioned(
+          left: 46,
+          top: 0,
+          bottom: 0,
+          child: SizedBox(
+            width: 1,
+            child: ColoredBox(color: scheme.outlineVariant),
+          ),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 43,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12, right: 2),
+                child: Text(
+                  formatDeadline(task.batasWaktu, includeYear: false),
+                  semanticsLabel: formatDeadline(task.batasWaktu),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              width: 7,
+              height: 7,
+              margin: const EdgeInsets.only(top: 16),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: task.selesai ? scheme.primary : scheme.surface,
+                border: Border.all(color: scheme.primary),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TaskCard(task: task, today: today),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -111,7 +111,10 @@ class _CourseFormPageState extends State<CourseFormPage> {
                 enabled: !_saving,
                 controller: _nama,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Nama'),
+                decoration: const InputDecoration(
+                  labelText: 'Nama',
+                  hintText: 'Contoh: Basis Data',
+                ),
                 validator: (value) =>
                     _duplicateError ?? validateCourseName(value),
                 onChanged: (_) {
@@ -125,7 +128,10 @@ class _CourseFormPageState extends State<CourseFormPage> {
                 enabled: !_saving,
                 controller: _dosen,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Dosen'),
+                decoration: const InputDecoration(
+                  labelText: 'Dosen',
+                  hintText: 'Nama dosen',
+                ),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(

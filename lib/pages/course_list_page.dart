@@ -75,12 +75,14 @@ class _CourseListPageState extends State<CourseListPage> {
           }
           final courses = snapshot.data ?? const <MataKuliah>[];
           if (courses.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Belum ada mata kuliah. Tekan tombol + untuk menambah.',
-                  textAlign: TextAlign.center,
+            return const Padding(
+              padding: EdgeInsets.fromLTRB(18, 8, 18, 0),
+              child: Card(
+                child: Padding(
+                  padding: EdgeInsets.all(14),
+                  child: Text(
+                    'Belum ada mata kuliah. Tekan tombol + untuk menambah.',
+                  ),
                 ),
               ),
             );
@@ -98,8 +100,18 @@ class _CourseListPageState extends State<CourseListPage> {
               return Card(
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  leading: const Icon(Icons.school_outlined),
-                  title: Text(course.nama),
+                  leading: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    child: const Icon(Icons.menu_book_outlined, size: 17),
+                  ),
+                  title: Text(
+                    course.nama,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: subtitle.isEmpty ? null : Text(subtitle),
                   onTap: () => _openDetail(course),
                   trailing: IconButton(

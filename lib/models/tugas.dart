@@ -36,7 +36,7 @@ enum FilterTugas {
 
 DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
-String formatDeadline(DateTime date) {
+String formatDeadline(DateTime date, {bool includeYear = true}) {
   const months = [
     'Jan',
     'Feb',
@@ -51,7 +51,8 @@ String formatDeadline(DateTime date) {
     'Nov',
     'Des',
   ];
-  return '${date.day} ${months[date.month - 1]} ${date.year}';
+  final shortDate = '${date.day} ${months[date.month - 1]}';
+  return includeYear ? '$shortDate ${date.year}' : shortDate;
 }
 
 String _storedDate(DateTime date) {

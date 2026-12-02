@@ -95,23 +95,44 @@ class _TaskListPageState extends State<TaskListPage> {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          children: [
-            for (final filter in FilterTugas.values)
-              ChoiceChip(
-                label: Text(filter.label),
-                selected: _filter == filter,
-                chipAnimationStyle: ChipAnimationStyle(
-                  selectAnimation: AnimationStyle(
-                    duration: motionDuration(context, 160),
-                    reverseDuration: motionDuration(context, 160),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 2,
+              children: [
+                for (final filter in FilterTugas.values)
+                  ChoiceChip(
+                    label: Text(filter.label),
+                    selected: _filter == filter,
+                    showCheckmark: false,
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                    labelStyle: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _filter == filter
+                          ? Colors.white
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    backgroundColor: Colors.transparent,
+                    selectedColor: const Color(0xFF194BBF),
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    chipAnimationStyle: ChipAnimationStyle(
+                      selectAnimation: AnimationStyle(
+                        duration: motionDuration(context, 160),
+                        reverseDuration: motionDuration(context, 160),
+                      ),
+                    ),
+                    onSelected: (_) => setState(() => _filter = filter),
                   ),
-                ),
-                onSelected: (_) => setState(() => _filter = filter),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         if (filtered.isEmpty)
@@ -126,11 +147,7 @@ class _TaskListPageState extends State<TaskListPage> {
             ),
           ),
         for (final task in filtered)
-          Padding(
-            key: ValueKey(task.id),
-            padding: const EdgeInsets.only(bottom: 8),
-            child: TaskCard(task: task, today: today),
-          ),
+          TaskTimelineEntry(key: ValueKey(task.id), task: task, today: today),
       ],
     );
   }

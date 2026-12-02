@@ -24,6 +24,7 @@ class _PengingatTugasAppState extends State<PengingatTugasApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Pengingat Tugas Kuliah',
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),

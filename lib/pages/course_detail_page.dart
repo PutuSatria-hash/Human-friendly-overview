@@ -134,23 +134,26 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 92),
       children: [
-        Text(course.nama, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 10),
-        Text('Dosen: ${course.dosen.isEmpty ? 'Belum diisi' : course.dosen}'),
-        const SizedBox(height: 6),
-        Text(
-          'Hari kuliah: ${course.hariKuliah.isEmpty ? 'Belum diisi' : course.hariKuliah}',
-        ),
-        const SizedBox(height: 16),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(course.nama, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  'Dosen: ${course.dosen.isEmpty ? 'Belum diisi' : course.dosen}',
+                ),
+                Text(
+                  'Hari kuliah: ${course.hariKuliah.isEmpty ? 'Belum diisi' : course.hariKuliah}',
+                ),
+                const SizedBox(height: 12),
+                Text('Progres mata kuliah', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
                 Text(
                   '$done dari ${tasks.length} tugas selesai',
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 4),
                 Text('${tasks.length - done} tugas belum selesai'),
@@ -177,11 +180,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         const SizedBox(height: 8),
         if (tasks.isEmpty) const Text('Belum ada tugas untuk mata kuliah ini.'),
         for (final task in tasks)
-          Padding(
-            key: ValueKey(task.id),
-            padding: const EdgeInsets.only(bottom: 8),
-            child: TaskCard(task: task, today: today),
-          ),
+          TaskTimelineEntry(key: ValueKey(task.id), task: task, today: today),
       ],
     );
   }

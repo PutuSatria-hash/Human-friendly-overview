@@ -171,36 +171,51 @@ class _TaskFormPageState extends State<TaskFormPage> {
   }
 
   Widget _fields(List<MataKuliah> courses) {
+    final priorityField = DropdownButtonFormField<Prioritas>(
+      initialValue: _priority,
+      decoration: const InputDecoration(labelText: 'Prioritas'),
+      items: [
+        for (final value in Prioritas.values)
+          DropdownMenuItem(value: value, child: Text(value.label)),
+      ],
+      onChanged: _saving
+          ? null
+          : (value) {
+              if (value != null) _priority = value;
+            },
+    );
+    final courseField = DropdownButtonFormField<int>(
+      initialValue: courses.any((course) => course.id == _courseId)
+          ? _courseId
+          : null,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Mata kuliah'),
+      hint: const Text('Pilih'),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      items: [
+        for (final course in courses)
+          DropdownMenuItem(
+            value: course.id,
+            child: Text(course.nama, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: _saving ? null : (value) => _courseId = value,
+      validator: (value) => value == null ? 'Pilih mata kuliah.' : null,
+    );
     return Form(
       key: _form,
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          DropdownButtonFormField<int>(
-            initialValue: courses.any((course) => course.id == _courseId)
-                ? _courseId
-                : null,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Mata kuliah'),
-            hint: const Text('Pilih mata kuliah'),
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            items: [
-              for (final course in courses)
-                DropdownMenuItem(
-                  value: course.id,
-                  child: Text(course.nama, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: _saving ? null : (value) => _courseId = value,
-            validator: (value) => value == null ? 'Pilih mata kuliah.' : null,
-          ),
-          const SizedBox(height: 14),
           TextFormField(
             controller: _title,
             enabled: !_saving,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Judul'),
+            decoration: const InputDecoration(
+              labelText: 'Judul',
+              hintText: 'Apa yang perlu dikerjakan?',
+            ),
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: (value) =>
                 (value ?? '').trim().isEmpty ? 'Judul wajib diisi.' : null,
@@ -213,24 +228,34 @@ class _TaskFormPageState extends State<TaskFormPage> {
             onTap: _pickDeadline,
             decoration: const InputDecoration(
               labelText: 'Batas waktu',
+              hintText: 'Pilih tanggal',
               suffixIcon: Icon(Icons.calendar_today_outlined),
             ),
             validator: _validateDeadline,
             autovalidateMode: AutovalidateMode.onUserInteraction,
           ),
           const SizedBox(height: 14),
-          DropdownButtonFormField<Prioritas>(
-            initialValue: _priority,
-            decoration: const InputDecoration(labelText: 'Prioritas'),
-            items: [
-              for (final value in Prioritas.values)
-                DropdownMenuItem(value: value, child: Text(value.label)),
-            ],
-            onChanged: _saving
-                ? null
-                : (value) {
-                    if (value != null) _priority = value;
-                  },
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+              if (constraints.maxWidth < 280 || scale > 1.25) {
+                return Column(
+                  children: [
+                    priorityField,
+                    const SizedBox(height: 14),
+                    courseField,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: priorityField),
+                  const SizedBox(width: 10),
+                  Expanded(child: courseField),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           TextFormField(
@@ -241,6 +266,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
             maxLines: 5,
             decoration: const InputDecoration(
               labelText: 'Deskripsi',
+              hintText: 'Tambahkan catatan',
               alignLabelWithHint: true,
             ),
           ),

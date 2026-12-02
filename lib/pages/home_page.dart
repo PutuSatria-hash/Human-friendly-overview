@@ -81,20 +81,10 @@ class _HomePageState extends State<HomePage>
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final dark = brightness == Brightness.dark;
+    final isDashboard = _selectedIndex == 0;
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_selectedIndex]),
-        actions: [
-          if (widget.onThemeChanged case final switchTheme?)
-            IconButton(
-              tooltip: dark ? 'Tema terang' : 'Tema gelap',
-              icon: Icon(
-                dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-              ),
-              onPressed: () => switchTheme(brightness),
-            ),
-        ],
-      ),
+      appBar: isDashboard ? null : AppBar(title: Text(_titles[_selectedIndex])),
       body: FadeTransition(
         opacity: MediaQuery.disableAnimationsOf(context)
             ? const AlwaysStoppedAnimation(1.0)
@@ -107,26 +97,56 @@ class _HomePageState extends State<HomePage>
               today: _today,
               onOpenTasks: () => _selectPage(1),
               onRetry: _reload,
+              themeAction: widget.onThemeChanged == null
+                  ? null
+                  : Tooltip(
+                      message: dark ? 'Tema terang' : 'Tema gelap',
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: colors.outlineVariant.withValues(
+                            alpha: .45,
+                          ),
+                          foregroundColor: colors.onSurface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () =>
+                            widget.onThemeChanged?.call(brightness),
+                        child: Text(dark ? 'Terang' : 'Gelap'),
+                      ),
+                    ),
             ),
             TaskListPage(tasks: _tasks, today: _today, onRetry: _reload),
             const CourseListPage(),
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectPage,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: 'Beranda',
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colors.outlineVariant)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _selectPage,
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.today_outlined),
+                label: 'Beranda',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.checklist),
+                label: 'Tugas',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                label: 'Mata Kuliah',
+              ),
+            ],
           ),
-          NavigationDestination(icon: Icon(Icons.checklist), label: 'Tugas'),
-          NavigationDestination(
-            icon: Icon(Icons.school_outlined),
-            label: 'Mata Kuliah',
-          ),
-        ],
+        ),
       ),
     );
   }
