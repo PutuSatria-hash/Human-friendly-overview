@@ -35,7 +35,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       context,
       MaterialPageRoute(builder: (_) => CourseFormPage(course: course)),
     );
-    if (saved == true) setState(() => _future = _load());
+    if (!mounted || saved != true) return;
+    setState(() {
+      _future = _load();
+    });
   }
 
   Future<void> _delete(MataKuliah course) async {
@@ -49,7 +52,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
         final data = snapshot.data;
         final course = data?.course;
@@ -80,9 +85,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(course.nama, style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                course.nama,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 12),
-              Text('Dosen: ${course.dosen.isEmpty ? 'Belum diisi' : course.dosen}'),
+              Text(
+                'Dosen: ${course.dosen.isEmpty ? 'Belum diisi' : course.dosen}',
+              ),
               const SizedBox(height: 8),
               Text(
                 'Hari kuliah: ${course.hariKuliah.isEmpty ? 'Belum diisi' : course.hariKuliah}',
