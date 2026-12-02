@@ -23,7 +23,10 @@ class _CourseListPageState extends State<CourseListPage> {
   }
 
   void _reload() {
-    setState(() => _future = AppDatabase.instance.listCourses());
+    if (!mounted) return;
+    setState(() {
+      _future = AppDatabase.instance.listCourses();
+    });
   }
 
   Future<void> _openForm({MataKuliah? course}) async {
@@ -31,22 +34,23 @@ class _CourseListPageState extends State<CourseListPage> {
       context,
       MaterialPageRoute(builder: (_) => CourseFormPage(course: course)),
     );
-    if (saved == true) _reload();
+    if (!mounted || saved != true) return;
+    _reload();
   }
 
   Future<void> _openDetail(MataKuliah course) async {
     await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => CourseDetailPage(courseId: course.id!),
-      ),
+      MaterialPageRoute(builder: (_) => CourseDetailPage(courseId: course.id!)),
     );
+    if (!mounted) return;
     _reload();
   }
 
   Future<void> _delete(MataKuliah course) async {
     final deleted = await deleteCourseWithRules(context, course);
-    if (deleted) _reload();
+    if (!mounted || !deleted) return;
+    _reload();
   }
 
   @override
@@ -62,7 +66,9 @@ class _CourseListPageState extends State<CourseListPage> {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('Daftar mata kuliah gagal dimuat.\n${snapshot.error}'),
+                child: Text(
+                  'Daftar mata kuliah gagal dimuat.\n${snapshot.error}',
+                ),
               ),
             );
           }
