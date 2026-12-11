@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../database/app_database.dart';
+import '../models/tanda_tugas.dart';
 import '../models/tanggal.dart';
 import '../models/tugas.dart';
 import '../services/task_reminder.dart';
@@ -20,6 +21,8 @@ class TaskListPageState extends State<TaskListPage> {
   List<Tugas> _tasks = [];
   bool _loading = true;
   String? _error;
+  String _query = '';
+  int _filter = 0;
 
   @override
   void initState() {
@@ -52,6 +55,28 @@ class TaskListPageState extends State<TaskListPage> {
         _error = 'Daftar tugas gagal dimuat.';
       });
     }
+  }
+
+  List<Tugas> get _visible {
+    final now = DateTime.now();
+    final query = _query.trim().toLowerCase();
+    final items = [
+      for (final tugas in _tasks)
+        if (_matches(tugas, now) &&
+            (query.isEmpty || tugas.judul.toLowerCase().contains(query)))
+          tugas,
+    ];
+    items.sort((a, b) => a.batasWaktu.compareTo(b.batasWaktu));
+    return items;
+  }
+
+  bool _matches(Tugas tugas, DateTime now) {
+    return switch (_filter) {
+      1 => !tugas.selesai,
+      2 => tugas.selesai,
+      3 => tugasTerlambat(tugas, now),
+      _ => true,
+    };
   }
 
   Future<void> _setSelesai(Tugas tugas, bool selesai) async {
@@ -135,16 +160,63 @@ class TaskListPageState extends State<TaskListPage> {
         ),
       );
     }
-    return RefreshIndicator(
-      onRefresh: reload,
-      child: _tasks.isEmpty
-          ? ListView(
-              children: const [
-                SizedBox(height: 120),
+    final visible = _visible;
+    final colors = context.colors;
+    final emptyText = _tasks.isEmpty
+        ? 'Belum ada tugas. Tekan tombol + untuk menambah.'
+        : _query.trim().isEmpty
+        ? 'Tidak ada tugas untuk filter ini.'
+        : 'Tidak ada tugas dengan judul itu.';
+    return Material(
+      color: colors.canvas,
+      child: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: TextField(
+            decoration: const InputDecoration(
+              hintText: 'Cari judul tugas',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+        ),
+        SizedBox(
+          height: 52,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            children: [
+              for (final (index, label) in const [
+                (0, 'Semua'),
+                (1, 'Belum Selesai'),
+                (2, 'Selesai'),
+                (3, 'Terlambat'),
+              ])
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: Text(label),
+                    selected: _filter == index,
+                    onSelected: (_) => setState(() => _filter = index),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+      onRefresh: reload,
+      child: visible.isEmpty
+          ? ListView(
+              children: [
+                const SizedBox(height: 80),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'Belum ada tugas. Tekan tombol + untuk menambah.',
+                    emptyText,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -152,23 +224,23 @@ class TaskListPageState extends State<TaskListPage> {
             )
           : ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: _tasks.length,
+              itemCount: visible.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
-                final tugas = _tasks[index];
+                final tugas = visible[index];
                 final subtitle = [
                   if (tugas.namaMataKuliah.isNotEmpty) tugas.namaMataKuliah,
                   formatTanggal(tugas.batasWaktu),
                   tugas.prioritas.label,
                 ].join(' · ');
-                final colors = context.colors;
+                final mark = warnaTanda(tandaTugas(tugas, DateTime.now()));
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   child: Material(
-                    color: colors.card,
+                    color: mark == null ? colors.card : mark.withValues(alpha: 0.14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(color: colors.line),
+                      side: BorderSide(color: mark ?? colors.line, width: mark == null ? 1 : 2),
                     ),
                     child: Row(
                     children: [
@@ -223,6 +295,10 @@ class TaskListPageState extends State<TaskListPage> {
                 );
               },
             ),
+      ),
+        ),
+      ],
+      ),
     );
   }
 }

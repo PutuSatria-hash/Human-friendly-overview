@@ -166,6 +166,19 @@ class AppDatabase {
     return rows.map(MataKuliah.fromMap).toList();
   }
 
+  Future<MataKuliah?> getMataKuliah(int id) async {
+    final rows = await _db.query(
+      'mata_kuliah',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return MataKuliah.fromMap(rows.first);
+  }
+
   Future<void> updateMataKuliah(MataKuliah course) async {
     final id = course.id;
     if (id == null) {

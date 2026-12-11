@@ -18,6 +18,7 @@ class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
   final _todayKey = GlobalKey<TodayPageState>();
   final _taskListKey = GlobalKey<TaskListPageState>();
+  final _courseKey = GlobalKey<CourseListPageState>();
 
   Future<void> _addTask() async {
     final saved = await Navigator.of(context)
@@ -27,6 +28,10 @@ class _HomePageState extends State<HomePage> {
     }
     await _todayKey.currentState?.reload();
     await _taskListKey.currentState?.reload();
+  }
+
+  Future<void> _addCourse() async {
+    await _courseKey.currentState?.openForm();
   }
 
   @override
@@ -59,17 +64,15 @@ class _HomePageState extends State<HomePage> {
             children: [
               TodayPage(key: _todayKey),
               TaskListPage(key: _taskListKey),
-              const CourseListPage(),
+              CourseListPage(key: _courseKey),
             ],
           ),
         ),
-        floatingActionButton: _selectedIndex == 2
-            ? null
-            : FloatingActionButton(
-                tooltip: 'Tambah tugas',
-                onPressed: _addTask,
-                child: const Icon(Icons.add),
-              ),
+        floatingActionButton: FloatingActionButton(
+          tooltip: _selectedIndex == 2 ? 'Tambah mata kuliah' : 'Tambah tugas',
+          onPressed: _selectedIndex == 2 ? _addCourse : _addTask,
+          child: const Icon(Icons.add),
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) {
@@ -78,6 +81,8 @@ class _HomePageState extends State<HomePage> {
               _todayKey.currentState?.reload();
             } else if (index == 1) {
               _taskListKey.currentState?.reload();
+            } else {
+              _courseKey.currentState?.reload();
             }
           },
           destinations: const [

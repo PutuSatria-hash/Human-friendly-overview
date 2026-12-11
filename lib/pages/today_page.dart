@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_model.dart';
 import '../database/app_database.dart';
+import '../models/tanda_tugas.dart';
 import '../models/tanggal.dart';
 import '../models/tugas.dart';
 import '../services/task_reminder.dart';
@@ -89,12 +90,16 @@ class TodayPageState extends State<TodayPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final today = DateTime.now();
     final done = _tasks.where((item) => item.selesai).length;
     final total = _tasks.length;
+    final unfinished = _tasks.where((item) => !item.selesai).toList()
+      ..sort((a, b) => a.batasWaktu.compareTo(b.batasWaktu));
+    final overdue = unfinished.where((item) => tugasTerlambat(item, today)).length;
+    final nearest = unfinished.take(3).toList();
     final percent = total == 0 ? 0 : ((done / total) * 100).round();
     final model = AppModelScope.of(context);
     final visible = _visible;
-    final today = DateTime.now();
 
     return _loading
         ? const Center(child: CircularProgressIndicator())
@@ -171,9 +176,58 @@ class TodayPageState extends State<TodayPage> {
                       '$percent% selesai · $done dari $total tugas',
                       style: TextStyle(color: colors.muted, fontSize: 12),
                     ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Belum selesai: ${unfinished.length}',
+                      style: TextStyle(color: colors.text, fontSize: 14),
+                    ),
+                    Text(
+                      'Terlambat: $overdue',
+                      style: TextStyle(
+                        color: overdue == 0 ? colors.muted : Colors.red,
+                        fontSize: 14,
+                      ),
+                    ),
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
+              Text(
+                'Tenggat terdekat',
+                style: TextStyle(color: colors.text, fontSize: 16),
+              ),
+              const SizedBox(height: 8),
+              if (nearest.isEmpty)
+                Text(
+                  'Belum ada tugas. Tekan tombol + untuk menambah.',
+                  style: TextStyle(color: colors.muted, fontSize: 13),
+                )
+              else
+                for (final tugas in nearest)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: colors.card,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(
+                          color: warnaTanda(tandaTugas(tugas, today)) ??
+                              colors.line,
+                        ),
+                      ),
+                      child: ListTile(
+                        title: Text(
+                          tugas.judul,
+                          style: TextStyle(color: colors.text),
+                        ),
+                        subtitle: Text(
+                          '${tugas.namaMataKuliah} · ${formatTanggal(tugas.batasWaktu)}',
+                          style: TextStyle(color: colors.muted, fontSize: 12),
+                        ),
+                        onTap: () => _open(tugas),
+                      ),
+                    ),
+                  ),
               const SizedBox(height: 16),
               SegmentTabs(
                 labels: const ['Hari ini', 'Mendatang', 'Selesai'],

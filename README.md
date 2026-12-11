@@ -29,7 +29,7 @@ lib/
     course_list_page.dart     Daftar mata kuliah
 ```
 
-Dependensi `sqflite` dan `path` sudah terpasang. Saat ini ketiga tab menampilkan teks sementara.
+Dependensi `sqflite` dan `path` sudah terpasang. Cabang `satria/integrasi` menyambungkan data Yoga ke layar mata kuliah, filter tugas, warna tenggat, dan ringkasan beranda.
 
 ## Pembagian kerja
 
