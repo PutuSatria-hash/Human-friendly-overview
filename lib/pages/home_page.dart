@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'course_list_page.dart';
+import 'task_form_page.dart';
 import 'task_list_page.dart';
+import 'today_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,23 +15,56 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
+  final _todayKey = GlobalKey<TodayPageState>();
+  final _taskListKey = GlobalKey<TaskListPageState>();
 
-  static const _titles = ['Beranda', 'Tugas', 'Mata Kuliah'];
-  static const _pages = <Widget>[
-    Center(child: Text('Ringkasan tugas akan tampil di sini.')),
-    TaskListPage(),
-    CourseListPage(),
-  ];
+  Future<void> _addTask() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const TaskFormPage()),
+    );
+    if (!mounted || saved != true) {
+      return;
+    }
+    await _todayKey.currentState?.reload();
+    await _taskListKey.currentState?.reload();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_selectedIndex])),
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      backgroundColor: colors.canvas,
+      appBar: _selectedIndex == 2
+          ? AppBar(
+              backgroundColor: colors.canvas,
+              foregroundColor: colors.text,
+              title: const Text('Mata Kuliah'),
+            )
+          : null,
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          TodayPage(key: _todayKey),
+          TaskListPage(key: _taskListKey),
+          const CourseListPage(),
+        ],
+      ),
+      floatingActionButton: _selectedIndex == 2
+          ? null
+          : FloatingActionButton(
+              tooltip: 'Tambah tugas',
+              onPressed: _addTask,
+              child: const Icon(Icons.add),
+            ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
+          if (index == 0) {
+            _todayKey.currentState?.reload();
+          } else if (index == 1) {
+            _taskListKey.currentState?.reload();
+          }
         },
         destinations: const [
           NavigationDestination(
