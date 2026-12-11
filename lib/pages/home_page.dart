@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 import 'course_list_page.dart';
@@ -19,9 +20,8 @@ class _HomePageState extends State<HomePage> {
   final _taskListKey = GlobalKey<TaskListPageState>();
 
   Future<void> _addTask() async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const TaskFormPage()),
-    );
+    final saved = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const TaskFormPage()));
     if (!mounted || saved != true) {
       return;
     }
@@ -32,51 +32,66 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Scaffold(
-      backgroundColor: colors.canvas,
-      appBar: _selectedIndex == 2
-          ? AppBar(
-              backgroundColor: colors.canvas,
-              foregroundColor: colors.text,
-              title: const Text('Mata Kuliah'),
-            )
-          : null,
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          TodayPage(key: _todayKey),
-          TaskListPage(key: _taskListKey),
-          const CourseListPage(),
-        ],
-      ),
-      floatingActionButton: _selectedIndex == 2
-          ? null
-          : FloatingActionButton(
-              tooltip: 'Tambah tugas',
-              onPressed: _addTask,
-              child: const Icon(Icons.add),
+    final overlay = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: colors.dark ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: colors.nav,
+      systemNavigationBarIconBrightness: colors.dark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: Scaffold(
+        backgroundColor: colors.canvas,
+        appBar: _selectedIndex == 2
+            ? AppBar(
+                backgroundColor: colors.canvas,
+                foregroundColor: colors.text,
+                systemOverlayStyle: overlay,
+                title: const Text('Mata Kuliah'),
+              )
+            : null,
+        body: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              TodayPage(key: _todayKey),
+              TaskListPage(key: _taskListKey),
+              const CourseListPage(),
+            ],
+          ),
+        ),
+        floatingActionButton: _selectedIndex == 2
+            ? null
+            : FloatingActionButton(
+                tooltip: 'Tambah tugas',
+                onPressed: _addTask,
+                child: const Icon(Icons.add),
+              ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) {
+            setState(() => _selectedIndex = index);
+            if (index == 0) {
+              _todayKey.currentState?.reload();
+            } else if (index == 1) {
+              _taskListKey.currentState?.reload();
+            }
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              label: 'Beranda',
             ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-          if (index == 0) {
-            _todayKey.currentState?.reload();
-          } else if (index == 1) {
-            _taskListKey.currentState?.reload();
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: 'Beranda',
-          ),
-          NavigationDestination(icon: Icon(Icons.checklist), label: 'Tugas'),
-          NavigationDestination(
-            icon: Icon(Icons.school_outlined),
-            label: 'Mata Kuliah',
-          ),
-        ],
+            NavigationDestination(icon: Icon(Icons.checklist), label: 'Tugas'),
+            NavigationDestination(
+              icon: Icon(Icons.school_outlined),
+              label: 'Mata Kuliah',
+            ),
+          ],
+        ),
       ),
     );
   }

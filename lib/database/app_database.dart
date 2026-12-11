@@ -2,7 +2,6 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/mata_kuliah.dart';
-import '../models/tanggal.dart';
 import '../models/tugas.dart';
 
 class DuplicateCourseNameException implements Exception {
@@ -283,68 +282,6 @@ class AppDatabase {
     if (judul.trim().isEmpty) {
       throw ArgumentError('Judul wajib diisi.');
     }
-  }
-
-  Future<void> seedDemoIfEmpty() async {
-    if ((await getAllMataKuliah()).isNotEmpty) {
-      return;
-    }
-    final today = dateOnly(DateTime.now());
-    final basis = await insertMataKuliah(
-      const MataKuliah(nama: 'Basis Data', dosen: 'Bu Rina', hariKuliah: 'Senin'),
-    );
-    final desain = await insertMataKuliah(
-      const MataKuliah(
-        nama: 'Desain Aplikasi',
-        dosen: 'Pak Andi',
-        hariKuliah: 'Rabu',
-      ),
-    );
-    Future<void> add({
-      required int courseId,
-      required String judul,
-      required DateTime when,
-      required Prioritas prioritas,
-      bool selesai = false,
-    }) {
-      return insertTugas(
-        Tugas(
-          mataKuliahId: courseId,
-          judul: judul,
-          deskripsi: 'Siapkan materi dan catatan untuk kelas.',
-          batasWaktu: when,
-          prioritas: prioritas,
-          selesai: selesai,
-        ),
-      );
-    }
-
-    await add(
-      courseId: basis,
-      judul: 'Diagram relasi',
-      when: DateTime(today.year, today.month, today.day, 8),
-      prioritas: Prioritas.tinggi,
-    );
-    await add(
-      courseId: basis,
-      judul: 'Ringkasan Bab 2',
-      when: DateTime(today.year, today.month, today.day, 10, 30),
-      prioritas: Prioritas.sedang,
-      selesai: true,
-    );
-    await add(
-      courseId: desain,
-      judul: 'Prototipe navigasi',
-      when: DateTime(today.year, today.month, today.day, 14),
-      prioritas: Prioritas.sedang,
-    );
-    final later = today.add(const Duration(days: 2));
-    await add(
-      courseId: desain,
-      judul: 'Observasi pengguna',
-      when: DateTime(later.year, later.month, later.day, 9),
-      prioritas: Prioritas.rendah,
-    );
   }
 
   static bool _isForeignKeyError(DatabaseException error) {

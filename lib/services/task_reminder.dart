@@ -61,6 +61,7 @@ class TaskReminder {
     if (!_ready) {
       return;
     }
+    await _plugin.cancelAll();
     final tasks = await (await AppDatabase.open()).getAllTugas();
     for (final task in tasks) {
       await sync(task);

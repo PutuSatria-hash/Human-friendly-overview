@@ -10,8 +10,7 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await TaskReminder.init();
-  final database = await AppDatabase.open();
-  await database.seedDemoIfEmpty();
+  await AppDatabase.open();
   await TaskReminder.rescheduleAll();
   runApp(const PengingatTugasApp());
 }

@@ -127,9 +127,13 @@ class TodayPageState extends State<TodayPage> {
                       ],
                     ),
                   ),
-                  TextButton(
+                  IconButton(
+                    tooltip: model.dark ? 'Terang' : 'Gelap',
                     onPressed: model.toggleTheme,
-                    child: Text(model.dark ? 'Terang' : 'Gelap'),
+                    icon: Icon(
+                      model.dark ? Icons.light_mode : Icons.dark_mode,
+                      color: colors.text,
+                    ),
                   ),
                 ],
               ),
