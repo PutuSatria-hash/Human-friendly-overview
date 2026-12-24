@@ -235,6 +235,15 @@ class TodayPageState extends State<TodayPage> {
                 'Tenggat terdekat',
                 style: TextStyle(color: colors.text, fontSize: 16),
               ),
+              Text(
+                // Daftar ini memuat tiga tugas belum selesai paling awal,
+                // termasuk yang sudah lewat tenggat, supaya yang terlambat
+                // tidak tenggelam di bawah.
+                nearest.any((item) => tugasTerlambat(item, today))
+                    ? 'Tiga tugas belum selesai paling awal, termasuk yang terlambat.'
+                    : 'Tiga tugas belum selesai paling awal.',
+                style: TextStyle(color: colors.muted, fontSize: 12),
+              ),
               const SizedBox(height: 8),
               if (nearest.isEmpty)
                 Text(
