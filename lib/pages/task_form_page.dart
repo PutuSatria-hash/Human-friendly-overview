@@ -6,6 +6,7 @@ import '../models/tanggal.dart';
 import '../models/tugas.dart';
 import '../services/task_reminder.dart';
 import '../theme/app_theme.dart';
+import 'course_form_page.dart';
 
 String? validateJudul(String? value) {
   if (value == null || value.trim().isEmpty) {
@@ -127,6 +128,15 @@ class _TaskFormPageState extends State<TaskFormPage> {
         _loading = false;
         _loadError = 'Mata kuliah gagal dimuat.';
       });
+    }
+  }
+
+  Future<void> _addCourse() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const CourseFormPage()),
+    );
+    if (saved == true && mounted) {
+      await _loadCourses();
     }
   }
 
@@ -320,9 +330,20 @@ class _TaskFormPageState extends State<TaskFormPage> {
                   _Field(
                     label: 'Mata kuliah',
                     child: _courses.isEmpty
-                        ? Text(
-                            'Belum ada mata kuliah. Tambah dulu dari tab Mata Kuliah.',
-                            style: TextStyle(color: colors.muted),
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Belum ada mata kuliah. Tambah dulu dari tab Mata Kuliah.',
+                                style: TextStyle(color: colors.muted),
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _saving ? null : _addCourse,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Tambah mata kuliah'),
+                              ),
+                            ],
                           )
                         : FormField<int>(
                             key: ValueKey(

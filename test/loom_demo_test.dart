@@ -120,8 +120,7 @@ void main() {
     expect(saved.selesai, isTrue);
   });
 
-  testWidgets('detail mata kuliah bisa menambah tugas langsung', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1600));
+  testWidgets('detail mata kuliah bisa menambah tugas langsung', (tester) async {    await tester.binding.setSurfaceSize(const Size(420, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     final db = await AppDatabase.open();
