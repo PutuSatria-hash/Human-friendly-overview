@@ -60,10 +60,12 @@ class CourseListPageState extends State<CourseListPage> {
     if (id == null) {
       return;
     }
-    final changed = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => CourseDetailPage(courseId: id)),
     );
-    if (changed == true) {
+    // Detail bisa mengubah nama mata kuliah tanpa menutup layar, jadi daftar
+    // selalu dimuat ulang saat kembali, bukan hanya ketika hasilnya true.
+    if (mounted) {
       await reload();
     }
   }
