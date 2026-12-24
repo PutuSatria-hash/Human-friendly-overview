@@ -65,7 +65,9 @@ class _TaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final priority = colors.priorityColors(tugas.prioritas);
-    final tanda = tandaTugas(tugas, DateTime.now());
+    final now = DateTime.now();
+    final tanda = tandaTugas(tugas, now);
+    final mark = warnaTanda(tanda);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,7 +125,10 @@ class _TaskRow extends StatelessWidget {
                 color: colors.card,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: colors.line),
+                  side: BorderSide(
+                    color: mark ?? colors.line,
+                    width: mark == null ? 1 : 2,
+                  ),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),
@@ -166,17 +171,18 @@ class _TaskRow extends StatelessWidget {
                                   spacing: 6,
                                   runSpacing: 6,
                                   children: [
-                                    if (tanda == TandaTugas.terlambat)
+                                    if (labelTanda(tanda, tugas, now)
+                                        case final label?)
                                       _Chip(
-                                        label: 'Terlambat',
-                                        background: Colors.red.shade50,
-                                        foreground: Colors.red.shade900,
-                                      )
-                                    else if (tanda == TandaTugas.besok)
-                                      _Chip(
-                                        label: 'Besok',
-                                        background: Colors.orange.shade50,
-                                        foreground: Colors.orange.shade900,
+                                        label: label,
+                                        background: warnaTanda(tanda) ==
+                                                Colors.red
+                                            ? Colors.red.shade50
+                                            : Colors.orange.shade50,
+                                        foreground: warnaTanda(tanda) ==
+                                                Colors.red
+                                            ? Colors.red.shade900
+                                            : Colors.orange.shade900,
                                       ),
                                     _Chip(
                                       label: tugas.prioritas.label,

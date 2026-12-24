@@ -11,6 +11,19 @@ import '../models/tugas.dart';
 
 const reminderHour = 8;
 
+/// Nama zona waktu untuk penjadwalan pengingat.
+///
+/// Android tidak memberikan nama zona IANA ke Dart, jadi selisih UTC perangkat
+/// dipakai untuk memilih zona Indonesia yang tepat: WIB, WITA, atau WIT.
+/// Perangkat di luar ketiga zona itu memakai WIB supaya pengingat tetap jalan.
+String zonaWaktuUntukOffset(Duration offset) {
+  return switch (offset.inHours) {
+    8 => 'Asia/Makassar', // WITA
+    9 => 'Asia/Jayapura', // WIT
+    _ => 'Asia/Jakarta', // WIB
+  };
+}
+
 /// Pukul 08:00 pada hari sebelum batas waktu. Lewat dari itu, tidak dijadwalkan.
 DateTime? reminderInstant(DateTime deadline, DateTime now) {
   final dueDay = dateOnly(deadline);
@@ -40,7 +53,8 @@ class TaskReminder {
     }
     try {
       tzdata.initializeTimeZones();
-      tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
+      final offset = DateTime.now().timeZoneOffset;
+      tz.setLocalLocation(tz.getLocation(zonaWaktuUntukOffset(offset)));
       await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),

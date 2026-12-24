@@ -223,7 +223,7 @@ class TaskListPageState extends State<TaskListPage> {
               ],
             )
           : ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.only(top: 8, bottom: 96),
               itemCount: visible.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {

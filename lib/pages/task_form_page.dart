@@ -141,7 +141,8 @@ class _TaskFormPageState extends State<TaskFormPage> {
   }
 
   Future<void> _pickDate() async {
-    final today = dateOnly(DateTime.now());
+    final now = DateTime.now();
+    final today = dateOnly(now);
     final current = _batasWaktu;
     final initial = current == null || dateOnly(current).isBefore(today)
         ? today
@@ -157,13 +158,16 @@ class _TaskFormPageState extends State<TaskFormPage> {
       return;
     }
     final time = _batasWaktu;
+    // Tanpa jam yang sudah dipilih, tugas hari ini bawaan pukul 23.59 supaya
+    // tidak langsung berstatus terlambat. Hari lain tetap pukul 08.00.
+    final isToday = isSameDay(dateOnly(picked), today);
     setState(() {
       _batasWaktu = DateTime(
         picked.year,
         picked.month,
         picked.day,
-        time?.hour ?? 8,
-        time?.minute ?? 0,
+        time?.hour ?? (isToday ? 23 : 8),
+        time?.minute ?? (isToday ? 59 : 0),
       );
       _dateController.text = formatTanggal(picked);
       _timeController.text = formatJam(_batasWaktu!);

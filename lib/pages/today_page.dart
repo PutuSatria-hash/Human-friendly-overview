@@ -238,7 +238,9 @@ class TodayPageState extends State<TodayPage> {
               const SizedBox(height: 8),
               if (nearest.isEmpty)
                 Text(
-                  'Belum ada tugas. Tekan tombol + untuk menambah.',
+                  total == 0
+                      ? 'Belum ada tugas. Tekan tombol + untuk menambah.'
+                      : 'Semua tugas sudah selesai. Kerja bagus.',
                   style: TextStyle(color: colors.muted, fontSize: 13),
                 )
               else
