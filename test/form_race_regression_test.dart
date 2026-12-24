@@ -90,6 +90,38 @@ void main() {
     await pilihBulanDepan(tester);
     expect(waktu(), '08:00');
 
+    // Pastikan yang terpilih benar-benar 15 bulan depan, bukan tanggal 15 di
+    // bulan berjalan. Asersi ini tidak bergantung tanggal hari ini, jadi tetap
+    // sah pada 27-31 saat "hari ini + 4" sudah masuk bulan berikutnya.
+    final teksTanggal = tester
+        .widget<TextFormField>(
+          find.widgetWithText(TextFormField, 'Pilih tanggal'),
+        )
+        .controller!
+        .text;
+    const namaBulan = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+    final sekarang = DateTime.now();
+    final bulanDepan = DateTime(sekarang.year, sekarang.month + 1, 15);
+    expect(
+      teksTanggal,
+      '15 ${namaBulan[bulanDepan.month - 1]} ${bulanDepan.year}',
+      reason: 'Pemilihan tanggal harus lewat navigasi bulan, bukan nomor hari '
+          'yang bisa menunjuk bulan yang salah.',
+    );
+
     // Kembali ke hari ini tanpa pernah memilih jam: harus 23.59 lagi.
     await pilihKembaliHariIni(tester);
 
