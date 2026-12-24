@@ -232,6 +232,13 @@ class _TaskFormPageState extends State<TaskFormPage> {
       if (!mounted) {
         return;
       }
+      // Pastikan rute form masih yang aktif sebelum menutup. Bila ada dialog
+      // lain di atasnya, pop(true) bisa menutup dialog itu, bukan form.
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isCurrent) {
+        setState(() => _saving = false);
+        return;
+      }
       Navigator.of(context).pop(true);
     } catch (_) {
       if (!mounted) {
@@ -276,6 +283,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       label: 'Judul',
                       child: TextFormField(
                         controller: _judulController,
+                        enabled: !_saving,
                         style: TextStyle(color: colors.text),
                         decoration: _input(
                           colors,
@@ -318,8 +326,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
                             ChoiceChip(
                               label: Text(item.label),
                               selected: _prioritas == item,
-                              onSelected: (_) =>
-                                  setState(() => _prioritas = item),
+                              onSelected: _saving
+                                  ? null
+                                  : (_) => setState(() => _prioritas = item),
                             ),
                         ],
                       ),
@@ -387,10 +396,14 @@ class _TaskFormPageState extends State<TaskFormPage> {
                                             child: Text(course.nama),
                                           ),
                                       ],
-                                      onChanged: (value) {
-                                        field.didChange(value);
-                                        setState(() => _mataKuliahId = value);
-                                      },
+                                      onChanged: _saving
+                                          ? null
+                                          : (value) {
+                                              field.didChange(value);
+                                              setState(
+                                                () => _mataKuliahId = value,
+                                              );
+                                            },
                                     ),
                                   ),
                                 );
@@ -401,6 +414,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       label: 'Deskripsi',
                       child: TextFormField(
                         controller: _deskripsiController,
+                        enabled: !_saving,
                         style: TextStyle(color: colors.text),
                         decoration: _input(colors, 'Tambahkan catatan'),
                         textCapitalization: TextCapitalization.sentences,

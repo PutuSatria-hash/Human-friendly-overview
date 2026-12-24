@@ -76,6 +76,33 @@ void main() {
     await tester.pump();
     expect(find.byType(DatePickerDialog), findsNothing);
 
+    // Seluruh kontrol form ikut terkunci, bukan hanya pemilih tanggal.
+    final judulField = find.descendant(
+      of: find.widgetWithText(TextFormField, 'Laporan bab 2'),
+      matching: find.byType(TextField),
+    );
+    expect(
+      tester.widget<TextField>(judulField).enabled,
+      isFalse,
+      reason: 'Judul tidak boleh bisa diubah saat menyimpan.',
+    );
+    expect(
+      tester.widget<DropdownButton<int>>(find.byType(DropdownButton<int>))
+          .onChanged,
+      isNull,
+      reason: 'Pilihan mata kuliah tidak boleh berubah saat menyimpan.',
+    );
+    for (final chip in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) {
+      expect(chip.onSelected, isNull);
+    }
+    // Tombol Batal pun tidak boleh menutup form di tengah penyimpanan.
+    expect(
+      tester
+          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Batal'))
+          .onPressed,
+      isNull,
+    );
+
     await tester.pumpAndSettle();
     expect((await db.getAllTugas()).single.id, taskId);
   });
