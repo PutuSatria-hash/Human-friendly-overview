@@ -140,6 +140,9 @@ class _TaskRow extends StatelessWidget {
                       children: [
                         IconButton(
                           visualDensity: VisualDensity.compact,
+                          tooltip: tugas.selesai
+                              ? 'Tandai belum selesai, ${tugas.judul}'
+                              : 'Tandai selesai, ${tugas.judul}',
                           onPressed: onToggle,
                           icon: Icon(
                             tugas.selesai

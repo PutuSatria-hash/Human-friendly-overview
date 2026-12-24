@@ -132,9 +132,8 @@ class _TaskFormPageState extends State<TaskFormPage> {
   }
 
   Future<void> _addCourse() async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const CourseFormPage()),
-    );
+    final saved = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const CourseFormPage()));
     if (saved == true && mounted) {
       await _loadCourses();
     }
@@ -244,189 +243,203 @@ class _TaskFormPageState extends State<TaskFormPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Scaffold(
-      backgroundColor: colors.canvas,
-      appBar: AppBar(
+    // Selama menyimpan, tombol Back ditahan supaya form tidak tertutup di
+    // tengah proses dan meninggalkan layar "Menyimpan...".
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
         backgroundColor: colors.canvas,
-        foregroundColor: colors.text,
-        elevation: 0,
-        title: Text(widget.isEditing ? 'Ubah tugas' : 'Tugas baru'),
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _loadError != null
-          ? _LoadError(message: _loadError!, onRetry: _loadCourses)
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                children: [
-                  _Field(
-                    label: 'Judul',
-                    child: TextFormField(
-                      controller: _judulController,
-                      style: TextStyle(color: colors.text),
-                      decoration: _input(colors, 'Apa yang perlu dikerjakan?'),
-                      textCapitalization: TextCapitalization.sentences,
-                      validator: validateJudul,
-                    ),
-                  ),
-                  _Field(
-                    label: 'Tanggal',
-                    child: TextFormField(
-                      controller: _dateController,
-                      readOnly: true,
-                      style: TextStyle(color: colors.text),
-                      decoration: _input(colors, 'Pilih tanggal'),
-                      validator: (_) => validateBatasWaktu(
-                        _batasWaktu,
-                        existing: widget.tugas?.batasWaktu,
+        appBar: AppBar(
+          backgroundColor: colors.canvas,
+          foregroundColor: colors.text,
+          elevation: 0,
+          automaticallyImplyLeading: !_saving,
+          title: Text(widget.isEditing ? 'Ubah tugas' : 'Tugas baru'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _loadError != null
+            ? _LoadError(message: _loadError!, onRetry: _loadCourses)
+            : Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  children: [
+                    _Field(
+                      label: 'Judul',
+                      child: TextFormField(
+                        controller: _judulController,
+                        style: TextStyle(color: colors.text),
+                        decoration: _input(
+                          colors,
+                          'Apa yang perlu dikerjakan?',
+                        ),
+                        textCapitalization: TextCapitalization.sentences,
+                        validator: validateJudul,
                       ),
-                      onTap: _pickDate,
                     ),
-                  ),
-                  _Field(
-                    label: 'Waktu',
-                    child: TextFormField(
-                      controller: _timeController,
-                      readOnly: true,
-                      style: TextStyle(color: colors.text),
-                      decoration: _input(colors, 'Pilih waktu'),
-                      onTap: _pickTime,
+                    _Field(
+                      label: 'Tanggal',
+                      child: TextFormField(
+                        controller: _dateController,
+                        readOnly: true,
+                        style: TextStyle(color: colors.text),
+                        decoration: _input(colors, 'Pilih tanggal'),
+                        validator: (_) => validateBatasWaktu(
+                          _batasWaktu,
+                          existing: widget.tugas?.batasWaktu,
+                        ),
+                        onTap: _saving ? null : _pickDate,
+                      ),
                     ),
-                  ),
-                  _Field(
-                    label: 'Prioritas',
-                    child: Wrap(
-                      spacing: 8,
+                    _Field(
+                      label: 'Waktu',
+                      child: TextFormField(
+                        controller: _timeController,
+                        readOnly: true,
+                        style: TextStyle(color: colors.text),
+                        decoration: _input(colors, 'Pilih waktu'),
+                        onTap: _saving ? null : _pickTime,
+                      ),
+                    ),
+                    _Field(
+                      label: 'Prioritas',
+                      child: Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final item in Prioritas.values)
+                            ChoiceChip(
+                              label: Text(item.label),
+                              selected: _prioritas == item,
+                              onSelected: (_) =>
+                                  setState(() => _prioritas = item),
+                            ),
+                        ],
+                      ),
+                    ),
+                    _Field(
+                      label: 'Status',
+                      child: CheckboxListTile(
+                        value: _selesai,
+                        onChanged: _saving
+                            ? null
+                            : (value) =>
+                                  setState(() => _selesai = value ?? false),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(
+                          'Tandai sudah selesai',
+                          style: TextStyle(color: colors.text),
+                        ),
+                      ),
+                    ),
+                    _Field(
+                      label: 'Mata kuliah',
+                      child: _courses.isEmpty
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Belum ada mata kuliah. Tambah dulu dari tab Mata Kuliah.',
+                                  style: TextStyle(color: colors.muted),
+                                ),
+                                const SizedBox(height: 8),
+                                OutlinedButton.icon(
+                                  onPressed: _saving ? null : _addCourse,
+                                  icon: const Icon(Icons.add),
+                                  label: const Text('Tambah mata kuliah'),
+                                ),
+                              ],
+                            )
+                          : FormField<int>(
+                              key: ValueKey(
+                                _courses.map((course) => course.id).join(','),
+                              ),
+                              initialValue: _mataKuliahId,
+                              validator: validateMataKuliah,
+                              builder: (field) {
+                                return InputDecorator(
+                                  decoration: _input(
+                                    colors,
+                                    null,
+                                  ).copyWith(errorText: field.errorText),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton<int>(
+                                      isExpanded: true,
+                                      value: field.value,
+                                      hint: Text(
+                                        'Pilih mata kuliah',
+                                        style: TextStyle(color: colors.muted),
+                                      ),
+                                      dropdownColor: colors.card,
+                                      style: TextStyle(color: colors.text),
+                                      items: [
+                                        for (final course in _courses)
+                                          DropdownMenuItem<int>(
+                                            value: course.id,
+                                            child: Text(course.nama),
+                                          ),
+                                      ],
+                                      onChanged: (value) {
+                                        field.didChange(value);
+                                        setState(() => _mataKuliahId = value);
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                    _Field(
+                      label: 'Deskripsi',
+                      child: TextFormField(
+                        controller: _deskripsiController,
+                        style: TextStyle(color: colors.text),
+                        decoration: _input(colors, 'Tambahkan catatan'),
+                        textCapitalization: TextCapitalization.sentences,
+                        minLines: 3,
+                        maxLines: 5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
                       children: [
-                        for (final item in Prioritas.values)
-                          ChoiceChip(
-                            label: Text(item.label),
-                            selected: _prioritas == item,
-                            onSelected: (_) => setState(() => _prioritas = item),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _saving
+                                ? null
+                                : () => Navigator.of(context).pop(false),
+                            child: const Text('Batal'),
                           ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: _saving ? null : _save,
+                            child: _saving
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Simpan tugas'),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  _Field(
-                    label: 'Status',
-                    child: CheckboxListTile(
-                      value: _selesai,
-                      onChanged: _saving
-                          ? null
-                          : (value) =>
-                                setState(() => _selesai = value ?? false),
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(
-                        'Tandai sudah selesai',
-                        style: TextStyle(color: colors.text),
-                      ),
-                    ),
-                  ),
-                  _Field(
-                    label: 'Mata kuliah',
-                    child: _courses.isEmpty
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Belum ada mata kuliah. Tambah dulu dari tab Mata Kuliah.',
-                                style: TextStyle(color: colors.muted),
-                              ),
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _saving ? null : _addCourse,
-                                icon: const Icon(Icons.add),
-                                label: const Text('Tambah mata kuliah'),
-                              ),
-                            ],
-                          )
-                        : FormField<int>(
-                            key: ValueKey(
-                              _courses.map((course) => course.id).join(','),
-                            ),
-                            initialValue: _mataKuliahId,
-                            validator: validateMataKuliah,
-                            builder: (field) {
-                              return InputDecorator(
-                                decoration: _input(colors, null).copyWith(
-                                  errorText: field.errorText,
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<int>(
-                                    isExpanded: true,
-                                    value: field.value,
-                                    hint: Text(
-                                      'Pilih mata kuliah',
-                                      style: TextStyle(color: colors.muted),
-                                    ),
-                                    dropdownColor: colors.card,
-                                    style: TextStyle(color: colors.text),
-                                    items: [
-                                      for (final course in _courses)
-                                        DropdownMenuItem<int>(
-                                          value: course.id,
-                                          child: Text(course.nama),
-                                        ),
-                                    ],
-                                    onChanged: (value) {
-                                      field.didChange(value);
-                                      setState(() => _mataKuliahId = value);
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                  _Field(
-                    label: 'Deskripsi',
-                    child: TextFormField(
-                      controller: _deskripsiController,
-                      style: TextStyle(color: colors.text),
-                      decoration: _input(colors, 'Tambahkan catatan'),
-                      textCapitalization: TextCapitalization.sentences,
-                      minLines: 3,
-                      maxLines: 5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving
-                              ? null
-                              : () => Navigator.of(context).pop(false),
-                          child: const Text('Batal'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: _saving ? null : _save,
-                          child: _saving
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Simpan tugas'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 
@@ -461,7 +474,10 @@ class _Field extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: context.colors.muted, fontSize: 13)),
+          Text(
+            label,
+            style: TextStyle(color: context.colors.muted, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           child,
         ],

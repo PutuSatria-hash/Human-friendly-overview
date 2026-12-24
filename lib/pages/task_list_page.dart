@@ -246,6 +246,9 @@ class TaskListPageState extends State<TaskListPage> {
                     children: [
                       Checkbox(
                         value: tugas.selesai,
+                        semanticLabel: tugas.selesai
+                            ? 'Tandai belum selesai, ${tugas.judul}'
+                            : 'Tandai selesai, ${tugas.judul}',
                         onChanged: (value) =>
                             _setSelesai(tugas, value ?? false),
                       ),
