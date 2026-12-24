@@ -8,6 +8,41 @@ import 'package:pengingat_tugas_kuliah/pages/task_form_page.dart';
 import 'package:pengingat_tugas_kuliah/theme/app_theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+/// Membuka kalender lalu memilih tanggal hari ini (tanggal awal dialog).
+Future<void> pilihHariIni(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+/// Membuka kalender lalu memilih tanggal 15 bulan depan.
+///
+/// Tanggal 15 ada di setiap bulan, dan navigasi bulan dipakai supaya tes tidak
+/// bergantung pada tanggal hari ini (aman di akhir bulan seperti 27-31).
+Future<void> pilihBulanDepan(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.chevron_right));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('15').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+/// Membuka kalender lalu kembali ke bulan berjalan dan memilih hari ini.
+Future<void> pilihKembaliHariIni(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.chevron_left));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('${DateTime.now().day}').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -48,29 +83,15 @@ void main() {
     }
 
     // Hari ini lebih dulu: bawaan akhir hari.
-    await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await pilihHariIni(tester);
     expect(waktu(), '23:59');
 
     // Pindah ke tanggal lain: bawaan 08.00.
-    final lain = DateTime.now().add(const Duration(days: 4));
-    await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('${lain.day}').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await pilihBulanDepan(tester);
     expect(waktu(), '08:00');
 
     // Kembali ke hari ini tanpa pernah memilih jam: harus 23.59 lagi.
-    await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('${DateTime.now().day}').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await pilihKembaliHariIni(tester);
 
     expect(
       waktu(),
@@ -109,13 +130,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Ganti tanggal ke tanggal lain: jam 14.30 harus bertahan.
-    final lain = DateTime.now().add(const Duration(days: 5));
-    await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('${lain.day}').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await pilihBulanDepan(tester);
 
     final waktu = tester
         .widget<TextFormField>(
