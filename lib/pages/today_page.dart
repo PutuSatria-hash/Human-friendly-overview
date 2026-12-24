@@ -11,7 +11,11 @@ import '../widgets/task_timeline.dart';
 import 'task_detail_page.dart';
 
 class TodayPage extends StatefulWidget {
-  const TodayPage({super.key});
+  const TodayPage({super.key, this.muatTugas});
+
+  /// Hanya untuk pengujian: ganti cara memuat tugas dari database.
+  @visibleForTesting
+  final Future<List<Tugas>> Function()? muatTugas;
 
   @override
   State<TodayPage> createState() => TodayPageState();
@@ -21,6 +25,7 @@ class TodayPageState extends State<TodayPage> {
   List<Tugas> _tasks = [];
   bool _loading = true;
   int _filter = 0;
+  String? _error;
 
   @override
   void initState() {
@@ -29,15 +34,32 @@ class TodayPageState extends State<TodayPage> {
   }
 
   Future<void> reload() async {
-    final tasks = await (await AppDatabase.open()).getAllTugas();
-    if (!mounted) {
-      return;
+    if (mounted) {
+      setState(() {
+        _loading = _tasks.isEmpty;
+        _error = null;
+      });
     }
-    tasks.sort((a, b) => a.batasWaktu.compareTo(b.batasWaktu));
-    setState(() {
-      _tasks = tasks;
-      _loading = false;
-    });
+    try {
+      final tasks = await (widget.muatTugas ??
+          () async => (await AppDatabase.open()).getAllTugas())();
+      if (!mounted) {
+        return;
+      }
+      tasks.sort((a, b) => a.batasWaktu.compareTo(b.batasWaktu));
+      setState(() {
+        _tasks = tasks;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _error = 'Ringkasan tugas gagal dimuat.';
+      });
+    }
   }
 
   List<Tugas> get _visible {
@@ -103,6 +125,23 @@ class TodayPageState extends State<TodayPage> {
 
     return _loading
         ? const Center(child: CircularProgressIndicator())
+        : _error != null
+        ? Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: reload,
+                    child: const Text('Coba lagi'),
+                  ),
+                ],
+              ),
+            ),
+          )
         : ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
             children: [
