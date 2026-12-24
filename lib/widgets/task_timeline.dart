@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/tanda_tugas.dart';
 import '../models/tanggal.dart';
 import '../models/tugas.dart';
 import '../theme/app_theme.dart';
@@ -64,6 +65,7 @@ class _TaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final priority = colors.priorityColors(tugas.prioritas);
+    final tanda = tandaTugas(tugas, DateTime.now());
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,6 +166,18 @@ class _TaskRow extends StatelessWidget {
                                   spacing: 6,
                                   runSpacing: 6,
                                   children: [
+                                    if (tanda == TandaTugas.terlambat)
+                                      _Chip(
+                                        label: 'Terlambat',
+                                        background: Colors.red.shade50,
+                                        foreground: Colors.red.shade900,
+                                      )
+                                    else if (tanda == TandaTugas.besok)
+                                      _Chip(
+                                        label: 'Besok',
+                                        background: Colors.orange.shade50,
+                                        foreground: Colors.orange.shade900,
+                                      ),
                                     _Chip(
                                       label: tugas.prioritas.label,
                                       background: priority.$1,

@@ -8,6 +8,7 @@ import '../models/tugas.dart';
 import '../theme/app_theme.dart';
 import 'course_form_page.dart';
 import 'task_detail_page.dart';
+import 'task_form_page.dart';
 
 class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({super.key, required this.courseId});
@@ -126,6 +127,21 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
+  Future<void> _addTask() async {
+    final course = _course;
+    if (course == null) {
+      return;
+    }
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TaskFormPage(mataKuliahAwal: course.id),
+      ),
+    );
+    if (saved == true) {
+      await _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -166,7 +182,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
         children: [
           if (info.isNotEmpty)
             Text(info, style: TextStyle(color: colors.muted)),
@@ -195,6 +211,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 },
               ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Tambah tugas',
+        onPressed: _addTask,
+        child: const Icon(Icons.add),
       ),
     );
   }

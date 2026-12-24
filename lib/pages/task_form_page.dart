@@ -14,12 +14,21 @@ String? validateJudul(String? value) {
   return null;
 }
 
-String? validateBatasWaktu(DateTime? value, {DateTime? today}) {
+String? validateBatasWaktu(
+  DateTime? value, {
+  DateTime? today,
+  DateTime? existing,
+}) {
   if (value == null) {
     return 'Pilih batas waktu.';
   }
   final now = dateOnly(today ?? DateTime.now());
   if (dateOnly(value).isBefore(now)) {
+    // Tenggat lama yang sudah lewat boleh dipertahankan saat mengubah tugas,
+    // supaya judul atau catatan masih bisa diperbaiki.
+    if (existing != null && isSameDay(dateOnly(value), dateOnly(existing))) {
+      return null;
+    }
     return 'Batas waktu tidak boleh tanggal yang sudah lewat.';
   }
   return null;
@@ -33,9 +42,12 @@ String? validateMataKuliah(int? value) {
 }
 
 class TaskFormPage extends StatefulWidget {
-  const TaskFormPage({super.key, this.tugas});
+  const TaskFormPage({super.key, this.tugas, this.mataKuliahAwal});
 
   final Tugas? tugas;
+
+  /// Dipakai saat formulir dibuka dari detail mata kuliah.
+  final int? mataKuliahAwal;
 
   bool get isEditing => tugas != null;
 
@@ -54,6 +66,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
   int? _mataKuliahId;
   DateTime? _batasWaktu;
   Prioritas _prioritas = Prioritas.sedang;
+  bool _selesai = false;
   bool _loading = true;
   bool _saving = false;
   String? _loadError;
@@ -70,6 +83,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
       _timeController.text = formatJam(tugas.batasWaktu);
       _prioritas = tugas.prioritas;
       _mataKuliahId = tugas.mataKuliahId;
+      _selesai = tugas.selesai;
+    } else {
+      _mataKuliahId = widget.mataKuliahAwal;
     }
     _loadCourses();
   }
@@ -188,7 +204,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
         deskripsi: _deskripsiController.text,
         batasWaktu: _batasWaktu!,
         prioritas: _prioritas,
-        selesai: widget.tugas?.selesai ?? false,
+        selesai: _selesai,
         namaMataKuliah: course.nama,
       );
       final Tugas saved;
@@ -254,7 +270,10 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       readOnly: true,
                       style: TextStyle(color: colors.text),
                       decoration: _input(colors, 'Pilih tanggal'),
-                      validator: (_) => validateBatasWaktu(_batasWaktu),
+                      validator: (_) => validateBatasWaktu(
+                        _batasWaktu,
+                        existing: widget.tugas?.batasWaktu,
+                      ),
                       onTap: _pickDate,
                     ),
                   ),
@@ -280,6 +299,22 @@ class _TaskFormPageState extends State<TaskFormPage> {
                             onSelected: (_) => setState(() => _prioritas = item),
                           ),
                       ],
+                    ),
+                  ),
+                  _Field(
+                    label: 'Status',
+                    child: CheckboxListTile(
+                      value: _selesai,
+                      onChanged: _saving
+                          ? null
+                          : (value) =>
+                                setState(() => _selesai = value ?? false),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(
+                        'Tandai sudah selesai',
+                        style: TextStyle(color: colors.text),
+                      ),
                     ),
                   ),
                   _Field(
