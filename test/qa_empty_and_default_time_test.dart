@@ -93,7 +93,8 @@ void main() {
       find.widgetWithText(TextFormField, 'Pilih waktu'),
     );
     final teks = waktuField.controller!.text;
-    expect(teks, isNotEmpty);
+    // Hari ini harus bawaan akhir hari, bukan 08.00 yang bisa sudah lewat.
+    expect(teks, '23:59');
 
     final parts = teks.split(':');
     final jam = int.parse(parts[0]);
@@ -111,5 +112,33 @@ void main() {
       reason: 'Jam bawaan tidak boleh sudah lewat supaya tugas baru tidak '
           'langsung berstatus terlambat.',
     );
+  });
+
+  testWidgets('memilih tanggal lain tetap memakai jam 08.00', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final db = await AppDatabase.open();
+    await db.insertMataKuliah(const MataKuliah(nama: 'Big Data'));
+
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.light(), home: const TaskFormPage()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextFormField, 'Pilih tanggal'));
+    await tester.pumpAndSettle();
+
+    // Pilih tanggal 3 hari lagi dari kalender.
+    final target = DateTime.now().add(const Duration(days: 3));
+    await tester.tap(find.text('${target.day}').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    final waktuField = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, 'Pilih waktu'),
+    );
+    expect(waktuField.controller!.text, '08:00');
   });
 }
