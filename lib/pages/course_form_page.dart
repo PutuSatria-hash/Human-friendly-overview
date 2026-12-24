@@ -69,6 +69,12 @@ class _CourseFormPageState extends State<CourseFormPage> {
       if (!mounted) {
         return;
       }
+      // Pastikan rute form masih aktif sebelum menutup, seperti di form tugas.
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isCurrent) {
+        setState(() => _saving = false);
+        return;
+      }
       Navigator.of(context).pop(true);
     } on DuplicateCourseNameException catch (error) {
       if (!mounted) {
@@ -93,59 +99,65 @@ class _CourseFormPageState extends State<CourseFormPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Scaffold(
-      backgroundColor: colors.canvas,
-      appBar: AppBar(
+    // Back ditahan selama menyimpan supaya daftar mata kuliah tidak ditinggal
+    // tanpa hasil simpan dan tanpa reload.
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
         backgroundColor: colors.canvas,
-        foregroundColor: colors.text,
-        title: Text(_editing ? 'Ubah mata kuliah' : 'Tambah mata kuliah'),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            TextFormField(
-              controller: _nama,
-              enabled: !_saving,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nama',
-                border: OutlineInputBorder(),
+        appBar: AppBar(
+          backgroundColor: colors.canvas,
+          foregroundColor: colors.text,
+          automaticallyImplyLeading: !_saving,
+          title: Text(_editing ? 'Ubah mata kuliah' : 'Tambah mata kuliah'),
+        ),
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              TextFormField(
+                controller: _nama,
+                enabled: !_saving,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Nama',
+                  border: OutlineInputBorder(),
+                ),
+                validator: _validateNama,
+                onChanged: (_) {
+                  if (_nameError != null) {
+                    setState(() => _nameError = null);
+                  }
+                },
               ),
-              validator: _validateNama,
-              onChanged: (_) {
-                if (_nameError != null) {
-                  setState(() => _nameError = null);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _dosen,
-              enabled: !_saving,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Dosen',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _dosen,
+                enabled: !_saving,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Dosen',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _hari,
-              enabled: !_saving,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Hari kuliah',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _hari,
+                enabled: !_saving,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Hari kuliah',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
-            ),
-          ],
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
+              ),
+            ],
+          ),
         ),
       ),
     );

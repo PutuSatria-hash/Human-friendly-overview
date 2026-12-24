@@ -70,6 +70,10 @@ class _TaskFormPageState extends State<TaskFormPage> {
   bool _selesai = false;
   bool _loading = true;
   bool _saving = false;
+
+  /// True setelah pengguna memilih jam sendiri, supaya bawaan tanggal tidak
+  /// menimpanya.
+  bool _jamDipilih = false;
   String? _loadError;
 
   @override
@@ -85,6 +89,8 @@ class _TaskFormPageState extends State<TaskFormPage> {
       _prioritas = tugas.prioritas;
       _mataKuliahId = tugas.mataKuliahId;
       _selesai = tugas.selesai;
+      // Tenggat lama dianggap pilihan pengguna, jadi jamnya dipertahankan.
+      _jamDipilih = true;
     } else {
       _mataKuliahId = widget.mataKuliahAwal;
     }
@@ -157,17 +163,14 @@ class _TaskFormPageState extends State<TaskFormPage> {
       return;
     }
     final time = _batasWaktu;
-    // Tanpa jam yang sudah dipilih, tugas hari ini bawaan pukul 23.59 supaya
-    // tidak langsung berstatus terlambat. Hari lain tetap pukul 08.00.
+    // Tanpa jam yang sudah dipilih pengguna, bawaan mengikuti tanggal: hari ini
+    // 23.59 supaya tidak langsung terlambat, hari lain pukul 08.00. Pilihan jam
+    // pengguna sendiri tetap dihormati.
     final isToday = isSameDay(dateOnly(picked), today);
+    final jam = _jamDipilih ? (time?.hour ?? 8) : (isToday ? 23 : 8);
+    final menit = _jamDipilih ? (time?.minute ?? 0) : (isToday ? 59 : 0);
     setState(() {
-      _batasWaktu = DateTime(
-        picked.year,
-        picked.month,
-        picked.day,
-        time?.hour ?? (isToday ? 23 : 8),
-        time?.minute ?? (isToday ? 59 : 0),
-      );
+      _batasWaktu = DateTime(picked.year, picked.month, picked.day, jam, menit);
       _dateController.text = formatTanggal(picked);
       _timeController.text = formatJam(_batasWaktu!);
     });
@@ -185,6 +188,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
     }
     final day = _batasWaktu ?? dateOnly(DateTime.now());
     setState(() {
+      _jamDipilih = true;
       _batasWaktu = DateTime(
         day.year,
         day.month,
